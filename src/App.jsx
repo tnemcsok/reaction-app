@@ -13,7 +13,8 @@ export default function App() {
   const [intervalSec, setIntervalSec] = useState(5);
   const [noRepeat, setNoRepeat] = useState(true);
   const [audioOn, setAudioOn] = useState(false);
-  const [wantFullscreen, setWantFullscreen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState("");
   const [showProgress, setShowProgress] = useState(false);
 
   const [running, setRunning] = useState(false);
@@ -53,7 +54,6 @@ export default function App() {
       if (s.intervalSec !== undefined) setIntervalSec(Number(s.intervalSec));
       if (s.noRepeat !== undefined) setNoRepeat(!!s.noRepeat);
       if (s.audioOn !== undefined) setAudioOn(!!s.audioOn);
-      if (s.wantFullscreen !== undefined) setWantFullscreen(!!s.wantFullscreen);
       if (s.menuHidden !== undefined) setMenuHidden(!!s.menuHidden);
       if (s.fontScale !== undefined) setFontScale(Number(s.fontScale));
       if (s.showProgress !== undefined) setShowProgress(!!s.showProgress);
@@ -65,11 +65,11 @@ export default function App() {
     const data = {
       mode, arrowSet, colors,
       min, max, intervalSec,
-      noRepeat, audioOn, wantFullscreen,
+      noRepeat, audioOn,
       menuHidden, fontScale, showProgress,
     };
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
-  }, [mode, arrowSet, colors, min, max, intervalSec, noRepeat, audioOn, wantFullscreen, menuHidden, fontScale, showProgress]);
+  }, [mode, arrowSet, colors, min, max, intervalSec, noRepeat, audioOn, menuHidden, fontScale, showProgress]);
 
   const tick = () => {
     let nextDisplay;
@@ -147,14 +147,6 @@ export default function App() {
         wakeLockRef.current = await navigator.wakeLock.request("screen");
       }
     } catch {}
-    if (wantFullscreen) {
-      try {
-        const root = document.documentElement;
-        if (!document.fullscreenElement && root.requestFullscreen) {
-          await root.requestFullscreen();
-        }
-      } catch {}
-    }
     lastTickRef.current = performance.now();
     setProgress(0);
   }
@@ -168,16 +160,35 @@ export default function App() {
       await wakeLockRef.current?.release();
       wakeLockRef.current = null;
     } catch {}
+  }
+
+  useEffect(() => {
+    const sync = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", sync);
+    sync();
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+
+  async function toggleFullscreen() {
+    setFullscreenError("");
     try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-    } catch {}
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        setFullscreenError("Fullscreen is unavailable in this browser. Try opening the app directly in Chrome.");
+      }
+    } catch {
+      setFullscreenError("Fullscreen request failed. Try opening the app directly in Chrome and tapping again.");
+    }
   }
 
   const wrapperRows = menuHidden ? "1fr auto" : "auto 1fr auto";
   const numberStyle = { color, transform: `scale(${fontScale})`, transformOrigin: "center" };
 
   return (
-    <div className="h-screen grid gap-4" style={{ gridTemplateRows: wrapperRows }}>
+    <div className="h-screen grid gap-4" style={{ height: "100dvh", gridTemplateRows: wrapperRows }}>
       {!menuHidden && (
         <Header
           colors={colors} setColors={setColors}
@@ -188,7 +199,6 @@ export default function App() {
           intervalSec={intervalSec} setIntervalSec={setIntervalSec}
           noRepeat={noRepeat} setNoRepeat={setNoRepeat}
           audioOn={audioOn} setAudioOn={setAudioOn}
-          wantFullscreen={wantFullscreen} setWantFullscreen={setWantFullscreen}
           showProgress={showProgress} setShowProgress={setShowProgress}
         />
       )}
@@ -206,21 +216,26 @@ export default function App() {
 
       <footer className="flex items-center justify-between gap-2 flex-wrap p-4 border-t border-[#1b2230] z-10">
         <div className="flex items-center gap-2 flex-wrap">
-          <button type="button" onClick={start} onPointerDown={start}
+          <button type="button" onClick={start}
             disabled={running}
             className="px-4 py-2 rounded-xl font-semibold text-sm bg-gradient-to-tr from-[#4ade80] to-[#60a5fa] text-[#0b0e14] disabled:opacity-50 touch-manipulation">
             Start
           </button>
-          <button type="button" onClick={stop} onPointerDown={stop}
+          <button type="button" onClick={stop}
             disabled={!running}
             className="px-4 py-2 rounded-xl font-semibold text-sm bg-[#fb7185] text-[#0b0e14] disabled:opacity-50 touch-manipulation">
             Stop
           </button>
           <button type="button" onClick={() => setMenuHidden((v) => !v)}
-            onPointerDown={() => setMenuHidden((v) => !v)}
             className="px-4 py-2 rounded-xl font-semibold text-[#fff] text-sm bg-[#121722] border border-[#222a3a] touch-manipulation">
             {menuHidden ? "Show menu" : "Hide menu"}
           </button>
+          <button type="button" onClick={toggleFullscreen}
+            aria-pressed={isFullscreen}
+            className="px-4 py-2 rounded-xl font-semibold text-white text-sm bg-[#121722] border border-[#222a3a] touch-manipulation">
+            {isFullscreen ? "Exit fullscreen" : "⛶ Fullscreen"}
+          </button>
+          {fullscreenError && <p role="alert" className="w-full text-sm text-[#fb7185]">{fullscreenError}</p>}
         </div>
 
         <div className="flex items-center gap-2">
