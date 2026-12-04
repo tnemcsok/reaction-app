@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { STORAGE_KEY, randInt, chooseColor, beep, clamp } from "./utils";
+import { COLORS, STORAGE_KEY, randInt, chooseColor, beep, clamp } from "./utils";
 import { Header } from "./components/Header";
 
 export default function App() {
@@ -7,6 +7,7 @@ export default function App() {
   const [mode, setMode] = useState("numbers"); // NEW: numbers | arrows
   const [arrowSet, setArrowSet] = useState("4"); // NEW: 2h, 2v, 4, 8
 
+  const [colors, setColors] = useState([...COLORS]);
   const [min, setMin] = useState(1);
   const [max, setMax] = useState(4);
   const [intervalSec, setIntervalSec] = useState(5);
@@ -44,6 +45,7 @@ export default function App() {
   useEffect(() => {
     try {
       const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      if (Array.isArray(s.colors) && s.colors.length >= 1 && s.colors.length <= 8 && s.colors.every((c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c))) setColors(s.colors);
       if (s.mode !== undefined) setMode(s.mode);
       if (s.arrowSet !== undefined) setArrowSet(s.arrowSet);
       if (s.min !== undefined) setMin(Number(s.min));
@@ -61,13 +63,13 @@ export default function App() {
   // Persist settings
   useEffect(() => {
     const data = {
-      mode, arrowSet,
+      mode, arrowSet, colors,
       min, max, intervalSec,
       noRepeat, audioOn, wantFullscreen,
       menuHidden, fontScale, showProgress,
     };
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
-  }, [mode, arrowSet, min, max, intervalSec, noRepeat, audioOn, wantFullscreen, menuHidden, fontScale, showProgress]);
+  }, [mode, arrowSet, colors, min, max, intervalSec, noRepeat, audioOn, wantFullscreen, menuHidden, fontScale, showProgress]);
 
   const tick = () => {
     let nextDisplay;
@@ -84,7 +86,7 @@ export default function App() {
     }
 
     setDisplay(nextDisplay);
-    const nextColor = chooseColor(lastColorRef.current);
+    const nextColor = chooseColor(lastColorRef.current, colors);
     lastColorRef.current = nextColor;
     setColor(nextColor);
     setPopKey((k) => k + 1);
@@ -124,12 +126,12 @@ export default function App() {
     timerRef.current = setInterval(tick, sec * 1000);
     return () => clearInterval(timerRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running, intervalSec, min, max, noRepeat, mode, arrowSet]);
+  }, [running, intervalSec, min, max, noRepeat, mode, arrowSet, colors]);
 
   // Space toggles
   useEffect(() => {
     const onKey = (e) => {
-      if (e.code === "Space") {
+      if (e.code === "Space" && !e.target.closest("input, select, button, textarea, [contenteditable]")) {
         e.preventDefault();
         running ? stop() : start();
       }
@@ -178,6 +180,7 @@ export default function App() {
     <div className="h-screen grid gap-4" style={{ gridTemplateRows: wrapperRows }}>
       {!menuHidden && (
         <Header
+          colors={colors} setColors={setColors}
           mode={mode} setMode={setMode}
           arrowSet={arrowSet} setArrowSet={setArrowSet}
           min={min} setMin={setMin}
