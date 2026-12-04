@@ -214,28 +214,36 @@ export default function App() {
         </div>
       </main>
 
-      <footer className="flex items-center justify-between gap-2 flex-wrap p-4 border-t border-[#1b2230] z-10">
-        <div className="flex items-center gap-2 flex-wrap">
+      <footer className="flex items-center justify-between gap-1 sm:gap-2 flex-wrap p-2 sm:p-4 border-t border-[#1b2230] z-10">
+        <div className="flex items-center gap-1 sm:gap-2 flex-wrap">
           <button type="button" onClick={start}
             disabled={running}
-            className="px-4 py-2 rounded-xl font-semibold text-sm bg-gradient-to-tr from-[#4ade80] to-[#60a5fa] text-[#0b0e14] disabled:opacity-50 touch-manipulation">
+            className={`${running ? "hidden sm:inline-flex" : "inline-flex"} px-3 sm:px-4 py-2 rounded-xl font-semibold text-sm bg-gradient-to-tr from-[#4ade80] to-[#60a5fa] text-[#0b0e14] disabled:opacity-50 touch-manipulation`}>
             Start
           </button>
           <button type="button" onClick={stop}
             disabled={!running}
-            className="px-4 py-2 rounded-xl font-semibold text-sm bg-[#fb7185] text-[#0b0e14] disabled:opacity-50 touch-manipulation">
+            className={`${running ? "inline-flex" : "hidden sm:inline-flex"} px-3 sm:px-4 py-2 rounded-xl font-semibold text-sm bg-[#fb7185] text-[#0b0e14] disabled:opacity-50 touch-manipulation`}>
             Stop
           </button>
           <button type="button" onClick={() => setMenuHidden((v) => !v)}
-            className="px-4 py-2 rounded-xl font-semibold text-[#fff] text-sm bg-[#121722] border border-[#222a3a] touch-manipulation">
-            {menuHidden ? "Show menu" : "Hide menu"}
+            aria-label={menuHidden ? "Show menu" : "Hide menu"}
+            aria-expanded={!menuHidden}
+            className="px-2 sm:px-4 py-2 rounded-xl font-semibold text-[#fff] text-sm bg-[#121722] border border-[#222a3a] touch-manipulation">
+            <span className="hidden sm:inline">{menuHidden ? "Show menu" : "Hide menu"}</span>
+            <svg className="sm:hidden w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
           </button>
           <button type="button" onClick={toggleFullscreen}
             aria-pressed={isFullscreen}
-            className="px-4 py-2 rounded-xl font-semibold text-white text-sm bg-[#121722] border border-[#222a3a] touch-manipulation">
-            {isFullscreen ? "Exit fullscreen" : "⛶ Fullscreen"}
+            aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+            className="px-2 sm:px-4 py-2 rounded-xl font-semibold text-white text-sm bg-[#121722] border border-[#222a3a] touch-manipulation">
+            <span className="hidden sm:inline">{isFullscreen ? "Exit fullscreen" : "⛶ Fullscreen"}</span>
+            <svg className="sm:hidden w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={isFullscreen ? "M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5" : "M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"} />
+            </svg>
           </button>
-          {fullscreenError && <p role="alert" className="w-full text-sm text-[#fb7185]">{fullscreenError}</p>}
         </div>
 
         <div className="flex items-center gap-2">
@@ -250,6 +258,7 @@ export default function App() {
             className="px-3 py-2 rounded-xl font-semibold text-sm bg-[#121722] border border-[#222a3a] touch-manipulation"
             title="Decrease size">A-</button>
         </div>
+        {fullscreenError && <p role="alert" className="w-full text-sm text-[#fb7185]">{fullscreenError}</p>}
       </footer>
 
       <style>{`@keyframes pop { 0% { transform: scale(0.92); opacity: 0.6; } 100% { transform: scale(1); opacity: 1; } }`}</style>
