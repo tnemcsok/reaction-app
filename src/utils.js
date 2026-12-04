@@ -15,12 +15,11 @@ export function randInt(a, b, noRepeat, lastNumber) {
     return r;
 }
 
-export function chooseColor(lastColor) {
-    let c;
-    do {
-      c = COLORS[Math.floor(Math.random() * COLORS.length)];
-    } while (c === lastColor && COLORS.length > 1);
-    return c;
+export function chooseColor(lastColor, colors = COLORS) {
+    const palette = [...new Set(colors.length ? colors : COLORS)];
+    const alternatives = palette.filter((c) => c !== lastColor);
+    const choices = alternatives.length ? alternatives : palette;
+    return choices[Math.floor(Math.random() * choices.length)];
 }
 
 export function beep() {
