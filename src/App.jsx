@@ -126,7 +126,7 @@ export default function App() {
     timerRef.current = setInterval(tick, sec * 1000);
     return () => clearInterval(timerRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [running, intervalSec, min, max, noRepeat, mode, arrowSet, colors]);
+  }, [running, intervalSec, min, max, noRepeat, mode, arrowSet, colors, audioOn]);
 
   // Space toggles
   useEffect(() => {
@@ -184,7 +184,7 @@ export default function App() {
     }
   }
 
-  const wrapperRows = menuHidden ? "1fr auto" : "auto 1fr auto";
+  const wrapperRows = menuHidden ? "minmax(0, 1fr) auto" : "auto minmax(0, 1fr) auto";
   const numberStyle = { color, transform: `scale(${fontScale})`, transformOrigin: "center" };
 
   return (
@@ -203,11 +203,11 @@ export default function App() {
         />
       )}
 
-      <main className="px-4">
+      <main className="relative z-0 min-h-0 min-w-0 overflow-hidden pointer-events-none flex flex-col px-4">
         {showProgress && <ProgressBar progress={progress} />}
         <div
           key={popKey}
-          className="grid place-items-center h-full font-extrabold leading-none tracking-tight select-none"
+          className="grid place-items-center flex-1 min-h-0 font-extrabold leading-none tracking-tight select-none"
           style={numberStyle}
         >
           <PopNumber text={display} />
@@ -249,12 +249,10 @@ export default function App() {
         <div className="flex items-center gap-2">
           <button type="button"
             onClick={() => setFontScale((s) => clamp(s + 0.1, 0.5, 3))}
-            onPointerDown={() => setFontScale((s) => clamp(s + 0.1, 0.5, 3))}
             className="px-3 py-2 rounded-xl font-semibold text-sm bg-[#121722] border border-[#222a3a] touch-manipulation"
             title="Increase size">A+</button>
           <button type="button"
             onClick={() => setFontScale((s) => clamp(s - 0.1, 0.5, 3))}
-            onPointerDown={() => setFontScale((s) => clamp(s - 0.1, 0.5, 3))}
             className="px-3 py-2 rounded-xl font-semibold text-sm bg-[#121722] border border-[#222a3a] touch-manipulation"
             title="Decrease size">A-</button>
         </div>
