@@ -17,7 +17,6 @@ export function Header({
   intervalSec, setIntervalSec,
   noRepeat, setNoRepeat,
   audioOn, setAudioOn,
-  wantFullscreen, setWantFullscreen,
   showProgress, setShowProgress,
 }) {
   return (
@@ -129,11 +128,6 @@ export function Header({
         <label className="inline-flex items-center gap-2 border border-[#222a3a] bg-[#121722] px-3 py-1.5 rounded-full text-xs text-[#a0a3ac]">
           <input type="checkbox" checked={audioOn} onChange={(e) => setAudioOn(e.target.checked)} />
           beep
-        </label>
-
-        <label className="inline-flex items-center gap-2 border border-[#222a3a] bg-[#121722] px-3 py-1.5 rounded-full text-xs text-[#a0a3ac]">
-          <input type="checkbox" checked={wantFullscreen} onChange={(e) => setWantFullscreen(e.target.checked)} />
-          fullscreen
         </label>
 
         <label className="inline-flex items-center gap-2 border border-[#222a3a] bg-[#121722] px-3 py-1.5 rounded-full text-xs text-[#a0a3ac]">
