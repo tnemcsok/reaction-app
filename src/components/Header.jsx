@@ -1,4 +1,5 @@
 import React from "react";
+import { COLORS } from "../utils";
 
 /**
  * Header: settings controls.
@@ -7,6 +8,7 @@ import React from "react";
 export function Header({
   // NEW
   mode, setMode,
+  colors, setColors,
   arrowSet, setArrowSet,
 
   // existing
@@ -72,6 +74,40 @@ export function Header({
             </select>
           </span>
         )}
+
+        {/* Colors (shared by both modes) */}
+        <div className="inline-flex flex-wrap items-center gap-2 border border-[#222a3a] bg-[#121722] px-3 py-1.5 rounded-full text-xs text-[#a0a3ac]">
+          <label className="flex items-center gap-2">
+            Colors
+            <select
+              value={colors.length}
+              onChange={(e) => {
+                const count = Number(e.target.value);
+                setColors((prev) => Array.from({ length: count }, (_, i) =>
+                  prev[i] ?? [...COLORS, "#a855f7", "#f97316", "#06b6d4", "#ffffff"][i]
+                ));
+              }}
+              className="bg-[#121722] border border-[#222a3a] text-sm rounded-md px-2 py-1 text-white"
+            >
+              {Array.from({ length: 8 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+            </select>
+          </label>
+          {colors.map((value, i) => (
+            <input
+              key={i}
+              type="color"
+              value={value}
+              aria-label={`Color ${i + 1}`}
+              title={`Color ${i + 1}: ${value}`}
+              onChange={(e) => {
+                const next = e.target.value;
+                setColors((prev) => prev.map((c, j) => j === i ? next : c));
+              }}
+              className="w-8 h-8 cursor-pointer bg-transparent border-0 p-0"
+            />
+          ))}
+          <button type="button" onClick={() => setColors([...COLORS])} className="text-white underline">Reset</button>
+        </div>
 
         {/* Interval */}
         <span className="inline-flex items-center gap-2 border border-[#222a3a] bg-[#121722] px-3 py-1.5 rounded-full text-xs text-[#a0a3ac]">
