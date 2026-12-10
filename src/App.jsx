@@ -26,7 +26,6 @@ export default function App() {
   const [popKey, setPopKey] = useState(0);
 
   const lastNumberRef = useRef(null);
-  const lastColorRef = useRef(null);
   const timerRef = useRef(null);
   const wakeLockRef = useRef(null);
 
@@ -86,8 +85,7 @@ export default function App() {
     }
 
     setDisplay(nextDisplay);
-    const nextColor = chooseColor(lastColorRef.current, colors);
-    lastColorRef.current = nextColor;
+    const nextColor = chooseColor(colors);
     setColor(nextColor);
     setPopKey((k) => k + 1);
 
